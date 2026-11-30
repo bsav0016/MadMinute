@@ -143,6 +143,10 @@ const CSS = `
   }
 `;
 
+// Counts visits to these pages (not the app) with GoatCounter: no cookies, no IP address stored. All the GitHub Pages sites
+// share one GoatCounter site (code bsav0016, see docs/SITE_VISITS.md); this page's visits are the paths under /MadMinute/.
+const COUNTER = '<script data-goatcounter="https://bsav0016.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>';
+
 function layout({ title, description, canonical, depth, body }) {
   const up = depth ? '../' : '';
   return `<!doctype html>
@@ -154,6 +158,7 @@ function layout({ title, description, canonical, depth, body }) {
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
 <meta name="apple-itunes-app" content="app-id=6739588575">
+${COUNTER}
 <style>${CSS}</style>
 </head>
 <body>
