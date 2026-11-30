@@ -4,9 +4,9 @@ title: Math Mad Minute Privacy Policy
 
 # Math Mad Minute Privacy Policy
 
-**Effective date:** 23 November 2026
+**Effective date:** 30 November 2026
 
-Math Mad Minute does not collect or share any personal information about its users. It has no accounts, no ads and no analytics.
+Math Mad Minute does not collect or share any personal information about its users. The app has no accounts, no ads and no analytics.
 
 ## What stays on your device
 
@@ -37,6 +37,10 @@ After a new personal best the app may ask you to rate it using the App Store's o
 ## Third-party services
 
 The app does not use analytics, advertising or crash reporting. The only outside service it contacts is the update service described above. Reminders use your phone's own notification system and contact no service.
+
+## Website visits
+
+The Math Mad Minute website (the home page, the printable worksheets and the other resources, not the app) counts how many people visit each page using GoatCounter, a visitor counter that sets no cookies and does not store your IP address. For each visit it keeps the page, the site the visit came from (for example a search engine), the browser, screen size and country, and we see only totals. Nothing from it is linked to a person, and the app never contacts it. The website is written for parents and teachers.
 
 ## Children's privacy
 
