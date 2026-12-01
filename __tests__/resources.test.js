@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const { buildAll } = require("../scripts/build-worksheets");
-const { TABLES, TIPS } = require("../scripts/resources");
+const { TABLES, TIPS, DIVIDE_TIPS } = require("../scripts/resources");
 const maker = require("../docs/maker.js");
 
 const pages = buildAll();
@@ -46,6 +46,94 @@ describe("times table pages", () => {
       const cells = [...row[2].matchAll(/<td[^>]*>(\d+)<\/td>/g)].map((m) => Number(m[1]));
       expect(cells).toEqual(Array.from({ length: 12 }, (_, c) => (r + 1) * (c + 1)));
     });
+  });
+});
+
+describe("division pages", () => {
+  const cells = (html, from) => [...html.slice(html.indexOf(from)).matchAll(/<small>\d+\.<\/small>([^<]*)</g)].map((m) => m[1]);
+
+  test("there is a page for every number from 2 to 12, with a tip, and every fact is right", () => {
+    for (const n of TABLES) {
+      expect(DIVIDE_TIPS[n].length).toBeGreaterThan(10);
+      const html = page(`resources/division-by-${n}.html`).html;
+      for (let k = 1; k <= 12; k++) expect(html).toContain(`${n * k} &divide; ${n} = <strong>${k}</strong>`);
+    }
+  });
+
+  test("every practice question has the right answer in the key", () => {
+    for (const n of TABLES) {
+      const html = page(`resources/division-by-${n}.html`).html;
+      const practice = html.slice(html.indexOf("Practice sheet"), html.indexOf('<div class="key">'));
+      const key = html.slice(html.indexOf('<div class="key">'));
+      const questions = cells(practice, "Practice sheet");
+      const answers = cells(key, '<div class="key">').map(Number);
+      expect(questions).toHaveLength(24);
+      expect(answers).toHaveLength(24);
+      const divisions = questions.slice(0, 12);
+      const missing = questions.slice(12);
+      divisions.forEach((q, i) => {
+        const [total, , divisor] = q.replace("&divide;", "/").replace(" =", "").split(" ");
+        expect(Number(divisor)).toBe(n);
+        expect(Number(total) / n).toBe(answers[i]);
+      });
+      missing.forEach((q, i) => {
+        const [m, , blank, , total] = q.replace("&times;", "x").split(" ");
+        expect(Number(m)).toBe(n);
+        expect(blank).toBe("____");
+        expect(n * answers[12 + i]).toBe(Number(total));
+      });
+      expect(new Set(answers.slice(0, 12))).toEqual(new Set(Array.from({ length: 12 }, (_, i) => i + 1)));
+    }
+  });
+
+  test("each times table page links to its division page and back", () => {
+    for (const n of TABLES) {
+      expect(page(`resources/times-table-${n}.html`).html).toContain(`division-by-${n}.html`);
+      expect(page(`resources/division-by-${n}.html`).html).toContain(`times-table-${n}.html`);
+    }
+  });
+});
+
+describe("chart pages", () => {
+  const grid = (file, sectionStart) => {
+    const html = page(file).html;
+    const body = html.slice(sectionStart ? html.indexOf(sectionStart) : 0);
+    const table = body.slice(body.indexOf("<tbody>"), body.indexOf("</tbody>"));
+    return [...table.matchAll(/<tr><th scope="row">(\d+)<\/th>(.*?)<\/tr>/g)].map((row) => ({
+      row: Number(row[1]),
+      cells: [...row[2].matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]),
+    }));
+  };
+
+  test("the 1 to 10 multiplication chart has 100 correct cells", () => {
+    const rows = grid("resources/multiplication-chart-1-10.html");
+    expect(rows).toHaveLength(10);
+    rows.forEach(({ row, cells }) => expect(cells.map(Number)).toEqual(Array.from({ length: 10 }, (_, c) => row * (c + 1))));
+  });
+
+  test("the addition chart has 169 correct sums, 0 to 12", () => {
+    const rows = grid("resources/addition-chart.html");
+    expect(rows).toHaveLength(13);
+    rows.forEach(({ row, cells }) => expect(cells.map(Number)).toEqual(Array.from({ length: 13 }, (_, c) => row + c)));
+  });
+
+  test("the blank chart is empty to fill in and its answer key is the full chart", () => {
+    const html = page("resources/blank-multiplication-chart.html").html;
+    const blank = grid("resources/blank-multiplication-chart.html");
+    expect(blank).toHaveLength(12);
+    blank.forEach(({ cells }) => {
+      expect(cells).toHaveLength(12);
+      expect(cells.every((c) => c === "")).toBe(true);
+    });
+    const key = grid("resources/blank-multiplication-chart.html", '<div class="key">');
+    key.forEach(({ row, cells }) => expect(cells.map(Number)).toEqual(Array.from({ length: 12 }, (_, c) => row * (c + 1))));
+    expect(html).toContain("Answer key");
+  });
+
+  test("the resource index lists every new page", () => {
+    const html = page("resources/index.html").html;
+    for (const file of ["multiplication-chart-1-10", "blank-multiplication-chart", "addition-chart"]) expect(html).toContain(`${file}.html`);
+    for (const n of TABLES) expect(html).toContain(`division-by-${n}.html`);
   });
 });
 
