@@ -120,6 +120,7 @@ const CSS = `
   table.chart th, table.chart td { border:1px solid var(--line); padding:5px 6px; text-align:center; }
   table.chart th { background:var(--bg); } table.chart td.sq { background:#dbe6fb; font-weight:700; }
   table.track td { height:30px; } table.track th, table.track td { text-align:left; }
+  table.blank td { height:30px; background:#fff; } table.blank td.sq { background:#dbe6fb; }
   .grid.tt { grid-template-columns:repeat(4, 1fr); }
   .maker { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:flex-end; margin:12px 0; }
   .maker label { display:flex; flex-direction:column; font-weight:600; font-size:14px; gap:3px; }
